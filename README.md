@@ -39,8 +39,9 @@ cd generic-scraper-pipeline
 # Install dependencies
 bundle install
 
-# Set up environment variables (see below)
-cp .env.example .env   # then fill in the values
+# Set up environment variables (see Environment variables section below)
+cp .env.example .env
+# then open .env and fill in the values
 
 # Set up the database
 bin/rails db:prepare
