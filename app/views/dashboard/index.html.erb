@@ -1,0 +1,81 @@
+<% content_for :title, "Indeed Candidates" %>
+
+<hgroup>
+  <h1>Indeed Candidates</h1>
+  <p>Storage: <strong><%= @object_backend %></strong></p>
+</hgroup>
+
+<% if flash[:notice] %><div class="notice"><%= flash[:notice] %></div><% end %>
+<% if flash[:alert] %><div class="alert"><%= flash[:alert] %></div><% end %>
+
+<div class="stat-cards">
+  <div class="stat-card">
+    <span class="number"><%= @total_candidates %></span>
+    <span class="label">Total candidates</span>
+  </div>
+  <div class="stat-card">
+    <span class="number"><%= Candidate.where.not(email: nil).count %></span>
+    <span class="label">With email</span>
+  </div>
+  <div class="stat-card">
+    <span class="number"><%= Candidate.where.not(apply_date: nil).maximum(:apply_date)&.strftime("%b %-d") || "—" %></span>
+    <span class="label">Latest application</span>
+  </div>
+</div>
+
+<% if @indeed_configured %>
+  <div class="actions">
+    <%= button_to "Fetch new candidates", fetch_candidates_dashboard_path, method: :post %>
+    <%= button_to "Force full re-fetch", refetch_candidates_dashboard_path, method: :post,
+          data: { confirm: "Delete all stored pages and re-fetch everything from scratch?" } %>
+    <%= link_to "Download CSV", export_candidates_dashboard_path, role: "button" %>
+  </div>
+<% else %>
+  <div class="not-configured">
+    <strong>Not configured.</strong>
+    Set <code>INDEED_API_KEY</code>, <code>INDEED_CTK</code>, and <code>INDEED_COOKIES</code>
+    <%= link_to "in Fly secrets", "https://fly.io/apps/generic-scraper-pipeline/secrets", target: "_blank" %>.
+  </div>
+<% end %>
+
+<h2>Recent candidates <small>(<%= @total_candidates %> total)</small></h2>
+
+<% if @candidates.any? %>
+  <figure>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Job title</th>
+          <th>Applied</th>
+          <th>CV</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @candidates.each do |c| %>
+          <tr>
+            <td><%= c.display_name.presence || "—" %></td>
+            <td><%= c.phone.presence || "—" %></td>
+            <td><%= c.email.presence || "—" %></td>
+            <td><%= c.job_title.presence || "—" %></td>
+            <td><%= c.apply_date ? l(c.apply_date, format: :short) : "—" %></td>
+            <td>
+              <% if c.resume_url.present? %>
+                <%= link_to "PDF", c.resume_url, target: "_blank" %>
+              <% else %>
+                —
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </figure>
+  <% if @total_candidates > 40 %>
+    <p><em>Showing the 40 most recent. Download CSV for the full list.</em></p>
+  <% end %>
+<% else %>
+  <p>No candidates yet. Click <strong>Fetch new candidates</strong> above to start.</p>
+<% end %>
